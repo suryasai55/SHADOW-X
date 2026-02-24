@@ -390,8 +390,12 @@ class LoginWindow(tk.Toplevel):
         # Register section
         tk.Label(login_frame, text="⚠️ NEW USER DETECTED", font=("Consolas", 10), fg="#FF3131", bg="#1a1a1a").pack(pady=(20, 0))
         register_label = tk.Label(login_frame, text="📝 CREATE ACCOUNT", font=("Consolas", 10, "bold", "underline"), fg="#8a2be2", bg="#1a1a1a", cursor="hand2")
-        register_label.pack(pady=(5, 10))
+        register_label.pack(pady=(5, 5))
         register_label.bind("<Button-1>", lambda e: self._create_register_form_widgets())
+
+        new_user_label = tk.Label(login_frame, text="🆕 CREATE NEW USER (RESET)", font=("Consolas", 10, "bold", "underline"), fg="#00FF9F", bg="#1a1a1a", cursor="hand2")
+        new_user_label.pack(pady=(0, 10))
+        new_user_label.bind("<Button-1>", lambda e: self._handle_new_user_reset())
 
     def _create_register_form_widgets(self):
         """Creates widgets for the registration form."""
@@ -429,8 +433,23 @@ class LoginWindow(tk.Toplevel):
 
 
     def _handle_forgot_password(self, event):
-        """Placeholder for forgot password functionality."""
-        messagebox.showinfo("🔓 Reset Access", "Password reset functionality is not yet implemented.\n\nFor now, you can:\n1. Delete the user_data.json file\n2. Restart the application\n3. Register a new account")
+        """Allows user to reset local credentials and create a new user."""
+        self._handle_new_user_reset()
+
+    def _handle_new_user_reset(self):
+        """Deletes stored credentials and switches to the registration form."""
+        confirm = messagebox.askyesno("🆕 Create New User", "This will reset saved credentials and let you register a new user. Continue?")
+        if not confirm:
+            return
+        try:
+            if os.path.exists(USER_DATA_FILE):
+                os.remove(USER_DATA_FILE)
+        except Exception as e:
+            messagebox.showerror("❌ SYSTEM ERROR", f"Failed to reset user data: {e}")
+            return
+        self.username.set("")
+        self.password.set("")
+        self.create_login_or_register_form()
 
 
     def register_user(self):
